@@ -1,5 +1,7 @@
 # concilia-sql
 
+[![tests](https://github.com/mxciel006/concilia-sql/actions/workflows/tests.yml/badge.svg)](https://github.com/mxciel006/concilia-sql/actions/workflows/tests.yml)
+
 Motor de conciliação que cruza **pedidos (CSV)**, **entregas (XML)** e
 **pagamentos (PDF)** em um banco SQL e aponta o que não fecha.
 
