@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 6
+**Próxima sessão:** 7
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -9,8 +9,8 @@
 | 3 | Schema do banco | Concluída |
 | 4 | Transações e auditoria | Concluída |
 | 5 | Gerador de pedidos em CSV | Concluída |
-| 6 | Gerador de entregas em XML | Próxima |
-| 7 | Gerador de comprovantes em PDF | Pendente |
+| 6 | Gerador de entregas em XML | Concluída |
+| 7 | Gerador de comprovantes em PDF | Próxima |
 | 8 | Leitura e validação de CSV | Pendente |
 | 9 | Leitura segura de XML | Pendente |
 | 10 | Leitura de PDF | Pendente |
