@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Local settings and secrets
+.env
+
+# Runtime data: databases, generated files, reports and logs
+var/
+*.db
+*.db-shm
+*.db-wal
+*.log
