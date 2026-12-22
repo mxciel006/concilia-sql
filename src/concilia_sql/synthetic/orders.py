@@ -3,9 +3,10 @@
 import csv
 import random
 from collections.abc import Iterable
-from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
+
+from concilia_sql.models import Order, OrderItem
 
 CSV_COLUMNS = (
     "order_number",
@@ -36,22 +37,6 @@ PRODUCTS = (
     ("SKU-007", 605),
     ("SKU-008", 7825),
 )
-
-
-@dataclass(frozen=True)
-class OrderItem:
-    sku: str
-    quantity: int
-    unit_price_cents: int
-
-
-@dataclass(frozen=True)
-class Order:
-    order_number: str
-    ordered_on: date
-    customer_code: str
-    customer_name: str
-    items: tuple[OrderItem, ...]
 
 
 def generate_orders(count: int, seed: int) -> list[Order]:
