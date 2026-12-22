@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 7
+**Próxima sessão:** 8
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -10,8 +10,8 @@
 | 4 | Transações e auditoria | Concluída |
 | 5 | Gerador de pedidos em CSV | Concluída |
 | 6 | Gerador de entregas em XML | Concluída |
-| 7 | Gerador de comprovantes em PDF | Próxima |
-| 8 | Leitura e validação de CSV | Pendente |
+| 7 | Gerador de comprovantes em PDF | Concluída |
+| 8 | Leitura e validação de CSV | Próxima |
 | 9 | Leitura segura de XML | Pendente |
 | 10 | Leitura de PDF | Pendente |
 | 11 | Bloqueio de arquivo repetido por SHA-256 | Pendente |
