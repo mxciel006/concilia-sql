@@ -1,13 +1,13 @@
 # Progresso
 
-**Próxima sessão:** 3
+**Próxima sessão:** 4
 
 | Sessão | Entrega | Situação |
 |---|---|---|
 | 1 | Base do projeto | Concluída |
 | 2 | Testes automáticos no GitHub Actions | Concluída |
-| 3 | Schema do banco | Próxima |
-| 4 | Transações e auditoria | Pendente |
+| 3 | Schema do banco | Concluída |
+| 4 | Transações e auditoria | Próxima |
 | 5 | Gerador de pedidos em CSV | Pendente |
 | 6 | Gerador de entregas em XML | Pendente |
 | 7 | Gerador de comprovantes em PDF | Pendente |
