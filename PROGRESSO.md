@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 5
+**Próxima sessão:** 6
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -8,8 +8,8 @@
 | 2 | Testes automáticos no GitHub Actions | Concluída |
 | 3 | Schema do banco | Concluída |
 | 4 | Transações e auditoria | Concluída |
-| 5 | Gerador de pedidos em CSV | Próxima |
-| 6 | Gerador de entregas em XML | Pendente |
+| 5 | Gerador de pedidos em CSV | Concluída |
+| 6 | Gerador de entregas em XML | Próxima |
 | 7 | Gerador de comprovantes em PDF | Pendente |
 | 8 | Leitura e validação de CSV | Pendente |
 | 9 | Leitura segura de XML | Pendente |
