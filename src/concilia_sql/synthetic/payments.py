@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fpdf import FPDF
 
-from concilia_sql.synthetic.orders import Order
+from concilia_sql.models import Order
 
 ANOMALIES = ("missing_payment", "wrong_amount", "duplicate_payment")
 

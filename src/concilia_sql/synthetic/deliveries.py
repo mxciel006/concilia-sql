@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
-from concilia_sql.synthetic.orders import PRODUCTS, Order
+from concilia_sql.models import Order
+from concilia_sql.synthetic.orders import PRODUCTS
 
 ANOMALIES = (
     "missing_delivery",
