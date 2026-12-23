@@ -9,12 +9,18 @@ import json
 import sqlite3
 import xml.etree.ElementTree as ET
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import datetime
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-from concilia_sql.labels import RULE_LABELS, SEVERITY_LABELS, describe
+from concilia_sql.labels import (
+    RULE_LABELS,
+    SEVERITY_LABELS,
+    describe,
+    format_percent,
+    format_time,
+)
 from concilia_sql.reports import match_rate, open_exceptions
 
 COLUMNS = (
@@ -63,12 +69,8 @@ def _to_row(item: dict[str, Any]) -> tuple[str, ...]:
         item["customer_name"] or "",
         describe(item["rule_code"], json.loads(item["details"])),
         item["file_name"] or "",
-        _format_time(datetime.fromisoformat(item["detected_at"])),
+        format_time(item["detected_at"]),
     )
-
-
-def _format_time(moment: datetime) -> str:
-    return f"{moment.astimezone(UTC):%d/%m/%Y %H:%M}"
 
 
 def _write_csv(rows: list[tuple[str, ...]], path: Path) -> None:
@@ -97,7 +99,7 @@ def _render_html(
         for code, label in SEVERITY_LABELS.items()
     ]
     if last_batch is not None:
-        rate = f"{last_batch['matched_pct']}%".replace(".", ",")
+        rate = format_percent(last_batch["matched_pct"])
         totals.append(("Pedidos conciliados no último lote", rate))
 
     style = files("concilia_sql").joinpath("static", "report.css").read_text("utf-8")
@@ -115,7 +117,7 @@ def _render_html(
 
     body = ET.SubElement(html, "body")
     _add(body, "h1", PAGE_TITLE)
-    _add(body, "p", f"Gerado em {_format_time(now)} (UTC).")
+    _add(body, "p", f"Gerado em {format_time(now.isoformat())} (UTC).")
     summary = ET.SubElement(body, "dl")
     for name, value in totals:
         group = ET.SubElement(summary, "div")

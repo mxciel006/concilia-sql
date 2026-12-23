@@ -1,5 +1,6 @@
 """Portuguese texts that explain the results to the person who reads them."""
 
+from datetime import UTC, datetime
 from typing import Any
 
 SEVERITY_LABELS = {"high": "Alta", "medium": "Média", "low": "Baixa"}
@@ -13,6 +14,23 @@ RULE_LABELS = {
     "payment_without_order": "Pagamento sem pedido",
     "duplicate_payment": "Possível pagamento repetido",
 }
+
+BATCH_LABELS = {
+    "running": "Em andamento",
+    "completed": "Concluído",
+    "failed": "Falhou",
+}
+
+AGE_LABELS = {"0-2": "0 a 2", "3-7": "3 a 7", "8+": "8 ou mais"}
+
+
+def format_time(moment: str) -> str:
+    """Show a date saved by the program, always in UTC."""
+    return f"{datetime.fromisoformat(moment).astimezone(UTC):%d/%m/%Y %H:%M}"
+
+
+def format_percent(value: float) -> str:
+    return f"{value:.1f}%".replace(".", ",")
 
 
 def format_brl(cents: int) -> str:

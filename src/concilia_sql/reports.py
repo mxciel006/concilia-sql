@@ -16,6 +16,11 @@ def exception_ranking(connection: sqlite3.Connection) -> list[dict[str, Any]]:
     return _run(connection, "exception_ranking")
 
 
+def recent_batches(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    """The last ten batches with the orders in each status, newest first."""
+    return _run(connection, "recent_batches")
+
+
 def match_rate(connection: sqlite3.Connection) -> list[dict[str, Any]]:
     """Percentage of matched orders per batch and its change since the last one."""
     return _run(connection, "match_rate")

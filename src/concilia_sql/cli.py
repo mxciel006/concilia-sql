@@ -1,4 +1,4 @@
-"""Command line: generate fictional files, ingest, reconcile and report."""
+"""Command line: generate fictional files, ingest, reconcile and show results."""
 
 import argparse
 import os
@@ -17,10 +17,12 @@ from concilia_sql.rules import InvalidRulesError, load_rules
 from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
 from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
 from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
+from concilia_sql.web import create_app
 
 DEFAULT_DATABASE = "var/concilia.db"
 DEFAULT_RULES = "config/rules.toml"
 DEFAULT_REPORTS = "var/reports"
+DEFAULT_PORT = 5000
 DEMO_FOLDER = Path("var/demo")
 
 # Exit codes, so a script or a scheduler knows what happened.
@@ -142,12 +144,30 @@ def _build_parser() -> argparse.ArgumentParser:
         help="onde gravar exceptions.csv e exceptions.html (padrão: %(default)s)",
     )
     report.set_defaults(command=_report)
+
+    web = commands.add_parser(
+        "web", parents=[storage], help="abre o painel, só neste computador"
+    )
+    web.add_argument(
+        "--port",
+        type=_port,
+        default=DEFAULT_PORT,
+        metavar="N",
+        help="porta do painel (padrão: %(default)s)",
+    )
+    web.set_defaults(command=_web)
     return parser
 
 
 def _positive_integer(text: str) -> int:
     if not text.isdecimal() or int(text) < 1:
         raise argparse.ArgumentTypeError("use um número inteiro a partir de 1")
+    return int(text)
+
+
+def _port(text: str) -> int:
+    if not text.isdecimal() or not 1 <= int(text) <= 65535:
+        raise argparse.ArgumentTypeError("use um número de 1 a 65535")
     return int(text)
 
 
@@ -174,6 +194,13 @@ def _report(arguments: argparse.Namespace) -> int:
         paths = export_exceptions(connection, arguments.output, datetime.now(UTC))
     for path in paths:
         print(f"Relatório gravado em {path}")
+    return SUCCESS
+
+
+def _web(arguments: argparse.Namespace) -> int:
+    # The server that comes with Flask is meant for local use, so it only
+    # accepts connections from this computer.
+    create_app(arguments.db).run(host="127.0.0.1", port=arguments.port)
     return SUCCESS
 
 
