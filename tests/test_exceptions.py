@@ -4,12 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from concilia_sql.ingest import ingest_file
 from concilia_sql.reconcile import reconcile
 from concilia_sql.rules import load_rules
-from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
-from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
-from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
 
 RULES = load_rules(Path(__file__).parent.parent / "config" / "rules.toml")
 COMPLETE = {"A": 2, "B": 1}
@@ -150,38 +146,3 @@ def test_open_exception_follows_the_data_and_the_rules(connection, batch_id, add
         "severity": "low",
         "details": {"total_cents": 2500, "paid_cents": 1500},
     }
-
-
-@pytest.mark.parametrize("seed", [1, 7, 42])
-def test_exceptions_agree_with_the_status_of_every_order(
-    connection, batch_id, tmp_path, seed
-):
-    orders = generate_orders(count=100, seed=seed)
-    write_orders_csv(orders, tmp_path / "orders.csv")
-    write_deliveries_xml(
-        generate_deliveries(orders, seed=seed)[0], tmp_path / "deliveries.xml"
-    )
-    write_payments_pdf(
-        generate_payments(orders, seed=seed)[0], tmp_path / "payments.pdf"
-    )
-    for path in sorted(tmp_path.iterdir()):
-        assert ingest_file(connection, path, batch_id).status == "accepted"
-
-    reconcile(connection, RULES, batch_id)
-
-    rules_by_order = {order.order_number: set() for order in orders}
-    for item in exceptions(connection):
-        if item["reference_key"] in rules_by_order:
-            rules_by_order[item["reference_key"]].add(item["rule_code"])
-    rows = connection.execute(
-        "SELECT o.order_number, r.status FROM reconciliation_results AS r"
-        " JOIN orders AS o ON o.id = r.order_id"
-    )
-    for order_number, status in rows:
-        rules = rules_by_order[order_number]
-        if not rules:
-            assert status == "matched"
-        elif rules & {"missing_delivery", "missing_payment"}:
-            assert status == "pending"
-        else:
-            assert status == "divergent"

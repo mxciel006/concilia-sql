@@ -6,7 +6,7 @@ import pytest
 from concilia_sql import storage
 from concilia_sql.db import connect, initialize
 from concilia_sql.models import Delivery, DeliveryItem, Order, OrderItem, Payment
-from concilia_sql.synthetic.deliveries import write_deliveries_xml
+from input_files import write_deliveries_xml
 
 DAY = date(2026, 1, 5)
 
@@ -41,7 +41,7 @@ def add(connection, batch_id):
 
     def save(deliveries=(), payments=(), number="PED-1", prices=(1000, 500)):
         items = (OrderItem("A", 2, prices[0]), OrderItem("B", 1, prices[1]))
-        order = Order(number, DAY, "CLI-1", "Cliente Fictício", items)
+        order = Order(number, DAY, "CLI-1", "Cliente 1", items)
         storage.save_orders(connection, [order], source_file_id)
         storage.save_deliveries(
             connection,

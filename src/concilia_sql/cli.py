@@ -1,4 +1,4 @@
-"""Command line: generate fictional files, ingest, reconcile and show results."""
+"""Command line: ingest and reconcile files, and show the results."""
 
 import argparse
 import os
@@ -14,16 +14,12 @@ from concilia_sql.db import connect, initialize
 from concilia_sql.export import export_exceptions
 from concilia_sql.parsers.fields import show
 from concilia_sql.rules import InvalidRulesError, load_rules
-from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
-from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
-from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
 from concilia_sql.web import create_app
 
 DEFAULT_DATABASE = "var/concilia.db"
 DEFAULT_RULES = "config/rules.toml"
 DEFAULT_REPORTS = "var/reports"
 DEFAULT_PORT = 5000
-DEMO_FOLDER = Path("var/demo")
 
 # Exit codes, so a script or a scheduler knows what happened.
 SUCCESS = 0
@@ -71,22 +67,6 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(required=True, metavar="comando")
 
-    synthetic = argparse.ArgumentParser(add_help=False)
-    synthetic.add_argument(
-        "--orders",
-        type=_positive_integer,
-        default=50,
-        metavar="N",
-        help="quantidade de pedidos (padrão: %(default)s)",
-    )
-    synthetic.add_argument(
-        "--seed",
-        type=int,
-        default=7,
-        metavar="N",
-        help="a mesma semente gera os mesmos arquivos (padrão: %(default)s)",
-    )
-
     storage = argparse.ArgumentParser(add_help=False)
     storage.add_argument(
         "--db",
@@ -104,24 +84,6 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="ARQUIVO",
         help="regras da conciliação (padrão: %(default)s)",
     )
-
-    demo = commands.add_parser(
-        "demo",
-        parents=[synthetic, storage, rules],
-        help="gera arquivos fictícios, importa e concilia",
-    )
-    demo.set_defaults(command=_demo)
-
-    generate = commands.add_parser(
-        "generate", parents=[synthetic], help="só gera os arquivos fictícios"
-    )
-    generate.add_argument(
-        "folder",
-        type=Path,
-        metavar="pasta",
-        help="onde gravar; substitui orders.csv, deliveries.xml e payments.pdf",
-    )
-    generate.set_defaults(command=_generate)
 
     run = commands.add_parser(
         "run",
@@ -159,26 +121,10 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _positive_integer(text: str) -> int:
-    if not text.isdecimal() or int(text) < 1:
-        raise argparse.ArgumentTypeError("use um número inteiro a partir de 1")
-    return int(text)
-
-
 def _port(text: str) -> int:
     if not text.isdecimal() or not 1 <= int(text) <= 65535:
         raise argparse.ArgumentTypeError("use um número de 1 a 65535")
     return int(text)
-
-
-def _demo(arguments: argparse.Namespace) -> int:
-    paths = _write_files(DEMO_FOLDER, arguments.orders, arguments.seed)
-    return _process(paths, arguments.db, arguments.rules)
-
-
-def _generate(arguments: argparse.Namespace) -> int:
-    _write_files(arguments.folder, arguments.orders, arguments.seed)
-    return SUCCESS
 
 
 def _run(arguments: argparse.Namespace) -> int:
@@ -202,22 +148,6 @@ def _web(arguments: argparse.Namespace) -> int:
     # accepts connections from this computer.
     create_app(arguments.db).run(host="127.0.0.1", port=arguments.port)
     return SUCCESS
-
-
-def _write_files(folder: Path, order_count: int, seed: int) -> list[Path]:
-    orders = generate_orders(order_count, seed)
-    deliveries, _ = generate_deliveries(orders, seed)
-    payments, _ = generate_payments(orders, seed)
-
-    folder.mkdir(parents=True, exist_ok=True)
-    paths = [
-        folder / name for name in ("orders.csv", "deliveries.xml", "payments.pdf")
-    ]
-    write_orders_csv(orders, paths[0])
-    write_deliveries_xml(deliveries, paths[1])
-    write_payments_pdf(payments, paths[2])
-    print(f"Arquivos fictícios gravados em {folder}")
-    return paths
 
 
 def _list_files(folder: Path) -> list[Path]:

@@ -6,8 +6,6 @@ from fpdf import FPDF
 from concilia_sql.models import Payment
 from concilia_sql.parsers import InvalidFileError
 from concilia_sql.parsers.pdf_payments import parse_payments_pdf
-from concilia_sql.synthetic.orders import generate_orders
-from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
 
 RECEIPT = """\
 Comprovante de pagamento
@@ -35,14 +33,6 @@ def problems_of(content):
     return [str(problem) for problem in caught.value.problems]
 
 
-def test_generated_file_is_read_back_without_loss(tmp_path):
-    payments, _ = generate_payments(generate_orders(count=50, seed=42), seed=42)
-    path = tmp_path / "payments.pdf"
-    write_payments_pdf(payments, path)
-
-    assert parse_payments_pdf(path.read_bytes()) == payments
-
-
 def test_receipt_values_are_converted():
     assert parse_payments_pdf(pdf_file(RECEIPT)) == [
         Payment("REC-1", "PED-1", date(2026, 1, 31), 123456)
@@ -57,7 +47,7 @@ def test_damaged_file_is_rejected(content):
 
 
 def test_password_protected_file_is_rejected():
-    assert problems_of(pdf_file(RECEIPT, password="fictitious")) == [
+    assert problems_of(pdf_file(RECEIPT, password="secret")) == [
         "O PDF está protegido por senha."
     ]
 

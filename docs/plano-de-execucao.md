@@ -7,7 +7,7 @@ tabela inteira.
 ## O que foi medido
 
 A consulta [`reconcile.sql`](../src/concilia_sql/sql/reconcile.sql) rodou com
-pedidos sintéticos em um banco em memória (SQLite 3.53.1), com e sem o índice
+pedidos criados só para a medição, em um banco em memória (SQLite 3.53.1), com e sem o índice
 `ix_deliveries_order_number`.
 
 | Pedidos | Com o índice | Sem o índice |

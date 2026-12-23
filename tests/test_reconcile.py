@@ -6,9 +6,7 @@ import pytest
 from concilia_sql.ingest import ingest_file
 from concilia_sql.reconcile import reconcile
 from concilia_sql.rules import load_rules
-from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
-from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
-from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
+from input_files import COMPLETE, numbered_cases, write_input_files
 
 RULES = load_rules(Path(__file__).parent.parent / "config" / "rules.toml")
 
@@ -20,9 +18,6 @@ def statuses(connection, batch_id):
         (batch_id,),
     )
     return {row["order_number"]: row["status"] for row in rows}
-
-
-COMPLETE = {"A": 2, "B": 1}
 
 
 @pytest.mark.parametrize(
@@ -101,27 +96,23 @@ def test_reconciliation_is_audited_with_its_counts(connection, batch_id, add):
     assert json.loads(event["details"]) == {"rules_sha256": RULES.sha256, **counts}
 
 
-@pytest.mark.parametrize("seed", [1, 7, 42])
-def test_every_planted_problem_is_found(connection, batch_id, tmp_path, seed):
-    orders = generate_orders(count=100, seed=seed)
-    deliveries, delivery_problems = generate_deliveries(orders, seed=seed)
-    payments, payment_problems = generate_payments(orders, seed=seed)
-    write_orders_csv(orders, tmp_path / "orders.csv")
-    write_deliveries_xml(deliveries, tmp_path / "deliveries.xml")
-    write_payments_pdf(payments, tmp_path / "payments.pdf")
-    for path in sorted(tmp_path.iterdir()):
+def test_files_with_every_case_are_reconciled(connection, batch_id, tmp_path):
+    for path in write_input_files(tmp_path):
         assert ingest_file(connection, path, batch_id).status == "accepted"
 
     reconcile(connection, RULES, batch_id)
 
-    expected = {}
-    for order in orders:
-        number = order.order_number
-        problems = {delivery_problems.get(number), payment_problems.get(number)}
-        if problems & {"missing_delivery", "unknown_order", "missing_payment"}:
-            expected[number] = "pending"
-        elif problems != {None}:
-            expected[number] = "divergent"
-        else:
-            expected[number] = "matched"
-    assert statuses(connection, batch_id) == expected
+    cases = numbered_cases()
+    assert statuses(connection, batch_id) == {
+        number: case.status for number, case in cases.items()
+    }
+    rows = connection.execute("SELECT rule_code, reference_key FROM exceptions")
+    assert sorted(tuple(row) for row in rows) == sorted(
+        [
+            (rule, f"{number}-R2" if rule == "duplicate_payment" else number)
+            for number, case in cases.items()
+            for rule in case.rules
+        ]
+        + [("delivery_without_order", "PED-9001-E1")]
+        + [("payment_without_order", "PED-9001-R1")]
+    )

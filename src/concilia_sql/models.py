@@ -1,4 +1,4 @@
-"""Records shared by the parsers, the database and the synthetic data."""
+"""Records shared by the parsers and the database."""
 
 from dataclasses import dataclass
 from datetime import date

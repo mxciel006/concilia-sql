@@ -26,3 +26,5 @@
 | 20 | Painel com indicadores | Concluída |
 | 21 | Filtros e temas do painel | Concluída |
 | 22 | Documentação final | Próxima |
+
+O gerador das Sessões 5 a 7 e o comando `demo` foram retirados depois da Sessão 21.

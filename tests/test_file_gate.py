@@ -10,7 +10,7 @@ from concilia_sql.parsers import InvalidFileError
 
 @pytest.fixture
 def incoming(tmp_path):
-    def create(name, content=b"fictitious content"):
+    def create(name, content=b"any content"):
         path = tmp_path / name
         path.write_bytes(content)
         return read_file(path)

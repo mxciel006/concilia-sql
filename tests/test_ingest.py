@@ -5,9 +5,7 @@ import pytest
 
 from concilia_sql.db import connect, initialize
 from concilia_sql.ingest import ingest_file
-from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
-from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
-from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
+from input_files import make_orders, write_input_files
 
 DATA_TABLES = (
     "source_files",
@@ -22,19 +20,12 @@ DATA_TABLES = (
 
 @pytest.fixture
 def orders():
-    return generate_orders(count=30, seed=7)
+    return make_orders(rounds=3)
 
 
 @pytest.fixture
-def paths(tmp_path, orders):
-    deliveries, _ = generate_deliveries(orders, seed=7)
-    payments, _ = generate_payments(orders, seed=7)
-    write_orders_csv(orders, tmp_path / "orders.csv")
-    write_deliveries_xml(deliveries, tmp_path / "deliveries.xml")
-    write_payments_pdf(payments, tmp_path / "payments.pdf")
-    return [
-        tmp_path / name for name in ("orders.csv", "deliveries.xml", "payments.pdf")
-    ]
+def paths(tmp_path):
+    return write_input_files(tmp_path, rounds=3)
 
 
 def counts(connection):
@@ -156,7 +147,7 @@ def test_invalid_file_is_rejected_and_audited(connection, batch_id, tmp_path):
 
 def test_unknown_file_type_is_rejected_and_audited(connection, batch_id, tmp_path):
     path = tmp_path / "orders.xlsx"
-    path.write_bytes(b"fictitious content")
+    path.write_bytes(b"any content")
 
     assert ingest_file(connection, path, batch_id).status == "rejected"
     assert counts(connection)["source_files"] == 0
@@ -168,10 +159,9 @@ def test_new_file_with_stored_records_is_rejected(
 ):
     ingest_file(connection, paths[0], batch_id)
     before = counts(connection)
-    new_orders = generate_orders(count=31, seed=7)
-    write_orders_csv(new_orders, tmp_path / "more.csv")
+    more, *_ = write_input_files(tmp_path / "more", rounds=4)
 
-    result = ingest_file(connection, tmp_path / "more.csv", batch_id)
+    result = ingest_file(connection, more, batch_id)
 
     assert result.status == "rejected"
     assert len(result.problems) == len(orders)
@@ -184,4 +174,4 @@ def test_new_file_with_stored_records_is_rejected(
         "source_files": before["source_files"] + 1,
     }
     _, details = audit_events(connection)[-1]
-    assert (details["problem_count"], len(details["problems"])) == (30, 20)
+    assert (details["problem_count"], len(details["problems"])) == (24, 20)

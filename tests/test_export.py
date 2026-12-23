@@ -11,6 +11,7 @@ from concilia_sql.ingest import ingest_file
 from concilia_sql.labels import RULE_LABELS, describe
 from concilia_sql.reconcile import reconcile
 from concilia_sql.rules import RULE_CODES, Rules
+from input_files import write_input_files
 
 NOW = datetime(2026, 1, 20, 12, 30, tzinfo=UTC)
 RULES = Rules(5, 3, dict.fromkeys(RULE_CODES, "high"), "0" * 64)
@@ -64,21 +65,21 @@ def test_both_reports_show_the_open_exceptions(connection, batch_id, add, export
             "Valor divergente",
             "PED-3",
             "PED-3",
-            "Cliente Fictício",
+            "Cliente 1",
             "Pedido de R$ 25,00, pago R$ 20,00",
         ],
         [
             "Sem pagamento",
             "PED-2",
             "PED-2",
-            "Cliente Fictício",
+            "Cliente 1",
             "Pedido de R$ 25,00 sem pagamento",
         ],
         [
             "Quantidade divergente",
             "PED-3",
             "PED-3",
-            "Cliente Fictício",
+            "Cliente 1",
             "A: pedido 2, entregue 1",
         ],
     ]
@@ -176,7 +177,7 @@ def test_report_command(tmp_path, capsys):
     assert "banco não encontrado" in capsys.readouterr().err
     assert list(tmp_path.iterdir()) == []
 
-    main(["generate", str(tmp_path / "input")])
+    write_input_files(tmp_path / "input")
     rules = str(tmp_path / "rules.toml")
     severities = "\n".join(f'{code} = "low"' for code in RULE_CODES)
     (tmp_path / "rules.toml").write_text(

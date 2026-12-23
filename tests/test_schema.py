@@ -52,7 +52,7 @@ def seeded(connection):
     )
     add_file(connection)
     connection.execute(
-        "INSERT INTO customers (code, name) VALUES ('CLI-001', 'Cliente Fictício')"
+        "INSERT INTO customers (code, name) VALUES ('CLI-001', 'Cliente 1')"
     )
     return connection
 
