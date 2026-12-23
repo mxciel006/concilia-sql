@@ -6,9 +6,27 @@ from importlib.resources import files
 from typing import Any
 
 
-def open_exceptions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Everything that still needs attention, the most severe first."""
-    return _run(connection, "open_exceptions")
+def list_exceptions(
+    connection: sqlite3.Connection,
+    *,
+    resolved: bool = False,
+    severity: str | None = None,
+    rule_code: str | None = None,
+    limit: int = -1,
+    offset: int = 0,
+) -> list[dict[str, Any]]:
+    """Open or resolved exceptions, the most severe first.
+
+    Each row also has the total found, whatever the limit; -1 means no limit.
+    """
+    parameters = {
+        "resolved": resolved,
+        "severity": severity,
+        "rule_code": rule_code,
+        "limit": limit,
+        "offset": offset,
+    }
+    return _run(connection, "list_exceptions", parameters)
 
 
 def exception_ranking(connection: sqlite3.Connection) -> list[dict[str, Any]]:
@@ -39,7 +57,7 @@ def pending_age(
 
 
 def _run(
-    connection: sqlite3.Connection, name: str, parameters: dict[str, str] | None = None
+    connection: sqlite3.Connection, name: str, parameters: dict[str, Any] | None = None
 ) -> list[dict[str, Any]]:
     path = files("concilia_sql").joinpath("sql", "reports", f"{name}.sql")
     rows = connection.execute(path.read_text("utf-8"), parameters or {})

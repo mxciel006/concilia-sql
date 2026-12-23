@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Exceções</h1>
+<form>
+{% for name, title, options in choices %}
+<label>{{ title }}
+<select name="{{ name }}">
+{% for value, text in options.items() %}
+<option value="{{ value }}"{% if value == filters[name] %} selected{% endif %}>{{ text }}</option>
+{% endfor %}
+</select>
+</label>
+{% endfor %}
+<button>Filtrar</button>
+</form>
+{% if rows %}
+<p>{{ total }} no total. Página {{ page }} de {{ pages }}.</p>
+<div class="table">
+<table>
+<thead><tr>{% for name in columns %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in rows %}
+<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<nav>
+{% if page > 1 %}
+<a href="{{ url_for('exceptions', page=page - 1, **filters) }}">Anterior</a>
+{% endif %}
+{% if page < pages %}
+<a href="{{ url_for('exceptions', page=page + 1, **filters) }}">Próxima</a>
+{% endif %}
+</nav>
+{% else %}
+<p>Nenhuma exceção encontrada.</p>
+{% endif %}
+{% endblock %}
