@@ -11,6 +11,7 @@ from concilia_sql.cli import main
 from concilia_sql.db import connect, initialize
 from concilia_sql.rules import load_rules
 from concilia_sql.web import create_app
+from input_files import write_input_files
 
 RULES = Path(__file__).resolve().parents[1] / "config" / "rules.toml"
 
@@ -58,47 +59,38 @@ def client(database):
 
 
 @pytest.fixture
-def run_demo(tmp_path, database):
-    def run():
-        main(["generate", str(tmp_path / "input")])
-        return main(
-            ["run", str(tmp_path / "input"), "--db", str(database)]
-            + ["--rules", str(RULES)]
-        )
+def run_files(tmp_path, database):
+    def run(rounds=1):
+        folder = tmp_path / "input"
+        write_input_files(folder, rounds)
+        arguments = ["run", str(folder), "--db", str(database), "--rules", str(RULES)]
+        assert main(arguments) == 0
 
     return run
 
 
-def test_dashboard_shows_the_numbers_of_the_last_batch(client, run_demo, database):
-    run_demo()
-    connection = connect(database)
-    statuses = dict(
-        connection.execute(
-            "SELECT status, count(*) FROM reconciliation_results GROUP BY status"
-        ).fetchall()
-    )
-    [open_exceptions] = connection.execute("SELECT count(*) FROM exceptions").fetchone()
-    connection.close()
+def test_dashboard_shows_the_numbers_of_the_last_batch(client, run_files):
+    run_files()
 
     response = client.get("/")
 
     assert response.status_code == 200
     page = Page(response.text)
     assert dict(zip(page.names, page.values, strict=True)) == {
-        "Taxa de conciliação": f"{statuses['matched'] * 2},0%",
-        "Conciliados": str(statuses["matched"]),
-        "Divergentes": str(statuses["divergent"]),
-        "Pendentes": str(statuses["pending"]),
-        "Exceções em aberto": str(open_exceptions),
+        "Taxa de conciliação": "25,0%",
+        "Conciliados": "2",
+        "Divergentes": "4",
+        "Pendentes": "2",
+        "Exceções em aberto": "9",
     }
-    assert ["0 a 2", str(open_exceptions), "0,0"] in page.rows
+    assert ["0 a 2", "9", "0,0"] in page.rows
     totals = [row for row in page.rows if len(row) == 4][1:]
-    assert sum(int(row[2]) for row in totals) == open_exceptions
+    assert sum(int(row[2]) for row in totals) == 9
     assert totals[-1][3] == "100,0%"
 
 
-def test_failed_batch_does_not_hide_the_last_good_result(client, run_demo, database):
-    run_demo()
+def test_failed_batch_does_not_hide_the_last_good_result(client, run_files, database):
+    run_files()
     connection = connect(database)
     missing = database.parent / "missing.csv"
     with pytest.raises(FileNotFoundError):
@@ -145,12 +137,12 @@ def test_missing_database_is_explained_and_not_created(client, database):
     response = client.get("/")
 
     assert response.status_code == 503
-    assert "concilia-sql demo" in response.text
+    assert "concilia-sql run" in response.text
     assert not database.exists()
 
 
-def test_dashboard_connection_cannot_write(run_demo, database):
-    run_demo()
+def test_dashboard_connection_cannot_write(run_files, database):
+    run_files()
     connection = connect(database, read_only=True)
 
     with pytest.raises(sqlite3.OperationalError, match="readonly"):
@@ -158,15 +150,15 @@ def test_dashboard_connection_cannot_write(run_demo, database):
     connection.close()
 
 
-def test_only_local_addresses_are_accepted(client, run_demo):
-    run_demo()
+def test_only_local_addresses_are_accepted(client, run_files):
+    run_files()
 
     assert client.get("/", headers={"Host": "127.0.0.1:5000"}).status_code == 200
     assert client.get("/", headers={"Host": "example.invalid"}).status_code == 400
 
 
-def test_pages_only_use_their_own_files(client, run_demo):
-    run_demo()
+def test_pages_only_use_their_own_files(client, run_files):
+    run_files()
 
     for address in ("/", "/exceptions"):
         response = client.get(address)
@@ -181,8 +173,8 @@ def test_pages_only_use_their_own_files(client, run_demo):
                 assert (asset.status_code, asset.mimetype) == (200, kind)
 
 
-def test_filters_agree_with_the_database(client, run_demo, database):
-    run_demo()
+def test_filters_agree_with_the_database(client, run_files, database):
+    run_files()
     connection = connect(database)
     connection.execute(
         "UPDATE exceptions SET resolved_at = '2026-01-20T12:00:00+00:00'"
@@ -212,21 +204,16 @@ def test_filters_agree_with_the_database(client, run_demo, database):
     assert page.rows[1][-1] == "20/01/2026 12:00"
 
 
-def test_long_list_is_split_into_pages(client, tmp_path, database):
-    main(["generate", str(tmp_path / "input"), "--orders", "150"])
-    main(["run", str(tmp_path / "input"), "--db", str(database), "--rules", str(RULES)])
-    connection = connect(database)
-    [total] = connection.execute("SELECT count(*) FROM exceptions").fetchone()
-    connection.close()
-    assert 50 < total <= 100
+def test_long_list_is_split_into_pages(client, run_files):
+    run_files(rounds=6)
 
     first = client.get("/exceptions")
     second = client.get("/exceptions?page=2")
 
     first_rows, second_rows = Page(first.text).rows[1:], Page(second.text).rows[1:]
-    assert (len(first_rows), len(second_rows)) == (50, total - 50)
+    assert (len(first_rows), len(second_rows)) == (50, 4)
     references = {(row[1], row[2]) for row in first_rows + second_rows}
-    assert len(references) == total
+    assert len(references) == 54
     assert "Próxima" in first.text and "Anterior" not in first.text
     assert "Anterior" in second.text and "Próxima" not in second.text
     assert "Nenhuma exceção encontrada." in client.get("/exceptions?page=3").text
@@ -236,8 +223,8 @@ def test_long_list_is_split_into_pages(client, tmp_path, database):
     "query",
     ["severity=other", "rule=other", "status=other", "page=0", "page=9999999999"],
 )
-def test_unknown_filters_are_refused(client, run_demo, query):
-    run_demo()
+def test_unknown_filters_are_refused(client, run_files, query):
+    run_files()
 
     response = client.get(f"/exceptions?{query}")
 

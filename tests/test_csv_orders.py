@@ -5,10 +5,9 @@ import pytest
 from concilia_sql.models import Order, OrderItem
 from concilia_sql.parsers import InvalidFileError
 from concilia_sql.parsers.csv_orders import parse_orders_csv
-from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
 
 HEADER = "order_number,ordered_on,customer_code,customer_name,sku,quantity,unit_price"
-LINE = "PED-1,2026-01-31,CLI-1,Cliente Fictício,SKU-1,2,19.90"
+LINE = "PED-1,2026-01-31,CLI-1,Cliente 1,SKU-1,2,19.90"
 
 
 def csv_file(*lines):
@@ -21,14 +20,6 @@ def problems_of(content):
     return [str(problem) for problem in caught.value.problems]
 
 
-def test_generated_file_is_read_back_without_loss(tmp_path):
-    orders = generate_orders(count=50, seed=42)
-    path = tmp_path / "orders.csv"
-    write_orders_csv(orders, path)
-
-    assert parse_orders_csv(path.read_bytes()) == orders
-
-
 def test_lines_of_the_same_order_become_one_order():
     content = csv_file(HEADER, LINE, LINE.replace("SKU-1,2,19.90", "SKU-2,1,0.05"))
 
@@ -37,7 +28,7 @@ def test_lines_of_the_same_order_become_one_order():
             order_number="PED-1",
             ordered_on=date(2026, 1, 31),
             customer_code="CLI-1",
-            customer_name="Cliente Fictício",
+            customer_name="Cliente 1",
             items=(OrderItem("SKU-1", 2, 1990), OrderItem("SKU-2", 1, 5)),
         )
     ]

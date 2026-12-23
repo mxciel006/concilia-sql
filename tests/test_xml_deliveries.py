@@ -5,8 +5,6 @@ import pytest
 from concilia_sql.models import Delivery, DeliveryItem
 from concilia_sql.parsers import InvalidFileError
 from concilia_sql.parsers.xml_deliveries import parse_deliveries_xml
-from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
-from concilia_sql.synthetic.orders import generate_orders
 
 DELIVERY = """\
 <delivery code="ENT-1">
@@ -24,14 +22,6 @@ def problems_of(content):
     with pytest.raises(InvalidFileError) as caught:
         parse_deliveries_xml(content)
     return [str(problem) for problem in caught.value.problems]
-
-
-def test_generated_file_is_read_back_without_loss(tmp_path):
-    deliveries, _ = generate_deliveries(generate_orders(count=50, seed=42), seed=42)
-    path = tmp_path / "deliveries.xml"
-    write_deliveries_xml(deliveries, path)
-
-    assert parse_deliveries_xml(path.read_bytes()) == deliveries
 
 
 def test_delivery_values_are_converted():

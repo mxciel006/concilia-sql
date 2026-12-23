@@ -5,16 +5,16 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "concilia-sql"
 version = "0.1.0"
-description = "SQL-first reconciliation engine for synthetic orders, deliveries and payments"
+description = "SQL-first reconciliation engine for orders, deliveries and payments"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "mxciel006" }]
-dependencies = ["defusedxml>=0.7", "flask>=3.1", "fpdf2>=2.8", "pypdf>=5"]
+dependencies = ["defusedxml>=0.7", "flask>=3.1", "pypdf>=5"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["fpdf2>=2.8", "pytest>=8"]
 
 [project.scripts]
 concilia-sql = "concilia_sql.cli:main"

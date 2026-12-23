@@ -9,7 +9,7 @@ from concilia_sql.db import connect, initialize, transaction
 
 def add_customer(connection, code):
     connection.execute(
-        "INSERT INTO customers (code, name) VALUES (?, 'Cliente Fictício')", (code,)
+        "INSERT INTO customers (code, name) VALUES (?, 'Cliente 1')", (code,)
     )
 
 

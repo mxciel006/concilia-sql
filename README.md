@@ -8,7 +8,7 @@ Motor de conciliação que cruza **pedidos (CSV)**, **entregas (XML)** e
 > **Em desenvolvimento.** O andamento está em [PROGRESSO.md](PROGRESSO.md).
 
 **English:** a SQL-first engine that will reconcile orders, deliveries and
-payments and report every mismatch. Work in progress, synthetic data only.
+payments and report every mismatch. Work in progress.
 
 ## O problema
 
@@ -50,34 +50,59 @@ python3 -m venv .venv
 
 ## Como usar
 
-Este comando gera arquivos fictícios, importa os três e concilia:
+Coloque os arquivos em uma pasta e rode:
 
 ```powershell
-.venv\Scripts\concilia-sql demo
+.venv\Scripts\concilia-sql run PASTA
 ```
 
-No Linux ou macOS, use `.venv/bin/concilia-sql`. Os arquivos ficam em `var/demo`
-e o banco em `var/concilia.db`. Repetir o comando não duplica nada: os arquivos
+No Linux ou macOS, use `.venv/bin/concilia-sql`. O banco fica em
+`var/concilia.db`. Repetir o comando não duplica nada: os arquivos
 já importados são ignorados.
 
 | Comando | O que faz |
 |---|---|
-| `demo` | Gera arquivos fictícios, importa e concilia |
-| `generate PASTA` | Só gera os arquivos fictícios |
 | `run PASTA` | Importa os arquivos de uma pasta e concilia |
 | `report` | Exporta as exceções em aberto para CSV e HTML, em `var/reports` |
 | `web` | Abre o painel em `http://127.0.0.1:5000`, só neste computador |
 
-Os números dos pedidos se repetem entre sementes. Para testar outra, use também
-outro banco: `demo --seed 8 --db var/outro.db`.
-
 O código de saída é 0 quando tudo foi processado, 1 quando algum arquivo foi
 recusado e 2 quando o comando não pôde terminar.
 
+### Formato dos arquivos
+
+**Pedidos:** CSV em UTF-8, separado por vírgula, com uma linha por item.
+
+```csv
+order_number,ordered_on,customer_code,customer_name,sku,quantity,unit_price
+PED-1,2026-01-31,CLI-1,Nome do cliente,SKU-1,2,19.90
+```
+
+**Entregas:** XML com as quantidades entregues de cada item.
+
+```xml
+<deliveries>
+  <delivery code="ENT-1">
+    <order_number>PED-1</order_number>
+    <delivered_on>2026-02-02</delivered_on>
+    <items><item sku="SKU-1" quantity="2"/></items>
+  </delivery>
+</deliveries>
+```
+
+**Pagamentos:** PDF com texto, um comprovante por página, com estas linhas:
+
+```text
+Código: REC-1
+Pedido: PED-1
+Data: 03/02/2026
+Valor: R$ 39,80
+```
+
 ## Dados
 
-Todos os dados são fictícios e gerados por código. O repositório não contém
-informação de empresas ou pessoas reais.
+O repositório não contém arquivos de dados nem informação de empresas ou pessoas
+reais. Os testes criam os próprios arquivos, com valores inventados.
 
 ## Licença
 

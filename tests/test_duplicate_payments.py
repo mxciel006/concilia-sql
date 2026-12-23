@@ -5,11 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from concilia_sql.ingest import ingest_file
 from concilia_sql.reconcile import reconcile
 from concilia_sql.rules import load_rules
-from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
-from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
 
 RULES = load_rules(Path(__file__).parent.parent / "config" / "rules.toml")
 COMPLETE = {"A": 2, "B": 1}
@@ -126,24 +123,3 @@ def test_smaller_window_resolves_the_exception(connection, batch_id, add):
 
     assert duplicates(connection) == {}
     assert counts["exceptions_resolved"] == 1
-
-
-@pytest.mark.parametrize("seed", [1, 7, 42])
-def test_only_planted_repetitions_are_found(connection, batch_id, tmp_path, seed):
-    orders = generate_orders(count=100, seed=seed)
-    payments, problems = generate_payments(orders, seed=seed)
-    write_orders_csv(orders, tmp_path / "orders.csv")
-    write_payments_pdf(payments, tmp_path / "payments.pdf")
-    for name in ("orders.csv", "payments.pdf"):
-        assert ingest_file(connection, tmp_path / name, batch_id).status == "accepted"
-
-    reconcile(connection, RULES, batch_id)
-
-    found = [details["order_number"] for details in duplicates(connection).values()]
-    planted = [
-        order_number
-        for order_number, problem in problems.items()
-        if problem == "duplicate_payment"
-    ]
-    assert planted
-    assert sorted(found) == sorted(planted)

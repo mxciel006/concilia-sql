@@ -1,4 +1,4 @@
-"""SQL-first reconciliation engine for synthetic orders, deliveries and payments."""
+"""SQL-first reconciliation engine for orders, deliveries and payments."""
 
 from importlib.metadata import version
 
