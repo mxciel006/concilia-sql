@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 17
+**Próxima sessão:** 18
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -20,8 +20,8 @@
 | 14 | Motor de conciliação em SQL | Concluída |
 | 15 | Ciclo de vida das exceções | Concluída |
 | 16 | Detecção de pagamento repetido | Concluída |
-| 17 | Consultas analíticas | Próxima |
-| 18 | Linha de comando | Pendente |
+| 17 | Consultas analíticas | Concluída |
+| 18 | Linha de comando | Próxima |
 | 19 | Relatórios em CSV e HTML | Pendente |
 | 20 | Painel com indicadores | Pendente |
 | 21 | Filtros e temas do painel | Pendente |
