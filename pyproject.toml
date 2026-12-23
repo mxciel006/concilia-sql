@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "mxciel006" }]
-dependencies = ["fpdf2>=2.8"]
+dependencies = ["defusedxml>=0.7", "fpdf2>=2.8"]
 
 [project.optional-dependencies]
 dev = ["pypdf>=5", "pytest>=8"]

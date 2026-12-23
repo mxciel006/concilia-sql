@@ -2,12 +2,11 @@
 
 import csv
 import io
-import re
 from dataclasses import replace
-from datetime import date
 
 from concilia_sql.models import Order, OrderItem
 from concilia_sql.parsers import FileProblem, InvalidFileError
+from concilia_sql.parsers.fields import parse_date, parse_price, parse_quantity, show
 
 REQUIRED_COLUMNS = (
     "order_number",
@@ -18,10 +17,6 @@ REQUIRED_COLUMNS = (
     "quantity",
     "unit_price",
 )
-
-# At most 9 digits, so the values always fit in an SQLite integer.
-QUANTITY = re.compile(r"[0-9]{1,9}")
-PRICE = re.compile(r"([0-9]{1,9})\.([0-9]{2})")
 
 
 def parse_orders_csv(content: bytes) -> list[Order]:
@@ -81,22 +76,22 @@ def _add_row(orders: dict[str, Order], row: dict[str | None, str | None]) -> lis
         return [f"Campo vazio: {', '.join(empty)}."]
 
     messages = []
-    ordered_on = _parse_date(values["ordered_on"])
+    ordered_on = parse_date(values["ordered_on"])
     if ordered_on is None:
         messages.append(
-            f"Data inválida em ordered_on: {_show(values['ordered_on'])}."
+            f"Data inválida em ordered_on: {show(values['ordered_on'])}."
             " Use o formato 2026-01-31."
         )
-    quantity = _parse_quantity(values["quantity"])
+    quantity = parse_quantity(values["quantity"])
     if quantity is None:
         messages.append(
-            f"Quantidade inválida em quantity: {_show(values['quantity'])}."
+            f"Quantidade inválida em quantity: {show(values['quantity'])}."
             " Use um número inteiro maior que zero."
         )
-    price = _parse_price(values["unit_price"])
+    price = parse_price(values["unit_price"])
     if price is None:
         messages.append(
-            f"Preço inválido em unit_price: {_show(values['unit_price'])}."
+            f"Preço inválido em unit_price: {show(values['unit_price'])}."
             " Use o formato 19.90."
         )
     if messages:
@@ -115,34 +110,11 @@ def _add_row(orders: dict[str, Order], row: dict[str | None, str | None]) -> lis
         orders[new.order_number] = new
     elif replace(current, items=()) != replace(new, items=()):
         return [
-            f"O pedido {_show(new.order_number)} já apareceu"
+            f"O pedido {show(new.order_number)} já apareceu"
             " com outra data ou outro cliente."
         ]
     elif any(item.sku == other.sku for other in current.items):
-        return [f"Item {_show(item.sku)} repetido no pedido {_show(new.order_number)}."]
+        return [f"Item {show(item.sku)} repetido no pedido {show(new.order_number)}."]
     else:
         orders[new.order_number] = replace(current, items=(*current.items, item))
     return []
-
-
-def _parse_date(value: str) -> date | None:
-    try:
-        parsed = date.fromisoformat(value)
-    except ValueError:
-        return None
-    # fromisoformat also accepts other forms, such as 20260131.
-    return parsed if parsed.isoformat() == value else None
-
-
-def _parse_quantity(value: str) -> int | None:
-    return int(value) or None if QUANTITY.fullmatch(value) else None
-
-
-def _parse_price(value: str) -> int | None:
-    match = PRICE.fullmatch(value)
-    return int(match[1]) * 100 + int(match[2]) if match else None
-
-
-def _show(value: str) -> str:
-    """Quote a value from the file, cutting very long ones."""
-    return repr(value if len(value) <= 40 else f"{value[:40]}...")

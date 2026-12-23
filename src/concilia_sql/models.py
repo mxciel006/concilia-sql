@@ -18,3 +18,17 @@ class Order:
     customer_code: str
     customer_name: str
     items: tuple[OrderItem, ...]
+
+
+@dataclass(frozen=True)
+class DeliveryItem:
+    sku: str
+    quantity: int
+
+
+@dataclass(frozen=True)
+class Delivery:
+    delivery_code: str
+    order_number: str
+    delivered_on: date
+    items: tuple[DeliveryItem, ...]

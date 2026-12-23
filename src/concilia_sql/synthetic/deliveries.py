@@ -3,11 +3,10 @@
 import random
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
-from concilia_sql.models import Order
+from concilia_sql.models import Delivery, DeliveryItem, Order
 from concilia_sql.synthetic.orders import PRODUCTS
 
 ANOMALIES = (
@@ -21,20 +20,6 @@ ANOMALIES = (
 # One order in five has a problem; one correct order in four has two deliveries.
 ORDERS_PER_ANOMALY = 5
 SPLIT_CHANCE = 0.25
-
-
-@dataclass(frozen=True)
-class DeliveryItem:
-    sku: str
-    quantity: int
-
-
-@dataclass(frozen=True)
-class Delivery:
-    delivery_code: str
-    order_number: str
-    delivered_on: date
-    items: tuple[DeliveryItem, ...]
 
 
 def generate_deliveries(
