@@ -7,6 +7,8 @@ from importlib.resources import files
 
 from concilia_sql.rules import Rules
 
+DETECTION_QUERIES = ("detect_problems.sql", "duplicate_payments.sql")
+
 CREATE_DETECTED = """
 CREATE TEMP TABLE detected_problems (
   rule_code TEXT NOT NULL,
@@ -53,14 +55,16 @@ def track_exceptions(
     Must run inside the caller's transaction. Running it again without new
     data changes nothing.
     """
-    detect = files("concilia_sql").joinpath("sql/detect_problems.sql")
+    limits = {
+        "amount_tolerance_cents": rules.amount_tolerance_cents,
+        "duplicate_window_days": rules.duplicate_window_days,
+    }
     now = datetime.now(UTC).isoformat(timespec="seconds")
 
     connection.execute(CREATE_DETECTED)
-    connection.execute(
-        detect.read_text("utf-8"),
-        {"amount_tolerance_cents": rules.amount_tolerance_cents},
-    )
+    for name in DETECTION_QUERIES:
+        query = files("concilia_sql").joinpath("sql", name).read_text("utf-8")
+        connection.execute(query, limits)
     resolved = connection.execute(RESOLVE_GONE, {"now": now}).rowcount
     kept = _count_open(connection)
     connection.execute(
