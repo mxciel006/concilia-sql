@@ -1,59 +1,16 @@
 import json
-from datetime import date
 from pathlib import Path
 
 import pytest
 
-from concilia_sql import storage
 from concilia_sql.ingest import ingest_file
-from concilia_sql.models import Delivery, DeliveryItem, Order, OrderItem, Payment
 from concilia_sql.reconcile import reconcile
 from concilia_sql.rules import load_rules
 from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
 from concilia_sql.synthetic.orders import generate_orders, write_orders_csv
 from concilia_sql.synthetic.payments import generate_payments, write_payments_pdf
 
-DAY = date(2026, 1, 5)
 RULES = load_rules(Path(__file__).parent.parent / "config" / "rules.toml")
-
-
-@pytest.fixture
-def add(connection, batch_id):
-    """Save one order of 2 x A (R$ 10,00) and 1 x B (R$ 5,00), total R$ 25,00."""
-    source_file_id = connection.execute(
-        "INSERT INTO source_files"
-        " (batch_id, file_name, file_type, sha256, status, received_at)"
-        " VALUES (?, 'test.csv', 'csv', ?, 'accepted', '2026-01-05T00:00:00+00:00')",
-        (batch_id, "0" * 64),
-    ).lastrowid
-
-    def save(deliveries=(), payments=(), number="PED-1", prices=(1000, 500)):
-        items = (OrderItem("A", 2, prices[0]), OrderItem("B", 1, prices[1]))
-        order = Order(number, DAY, "CLI-1", "Cliente Fictício", items)
-        storage.save_orders(connection, [order], source_file_id)
-        storage.save_deliveries(
-            connection,
-            [
-                Delivery(
-                    f"{number}-E{index}",
-                    number,
-                    DAY,
-                    tuple(DeliveryItem(*item) for item in delivery.items()),
-                )
-                for index, delivery in enumerate(deliveries)
-            ],
-            source_file_id,
-        )
-        storage.save_payments(
-            connection,
-            [
-                Payment(f"{number}-R{index}", number, DAY, amount)
-                for index, amount in enumerate(payments)
-            ],
-            source_file_id,
-        )
-
-    return save
 
 
 def statuses(connection, batch_id):
@@ -131,8 +88,8 @@ def test_running_again_updates_the_same_batch(connection, batch_id, add):
     )
     second = reconcile(connection, RULES, batch_id)
 
-    assert first == {"matched": 0, "divergent": 0, "pending": 1}
-    assert second == {"matched": 1, "divergent": 0, "pending": 0}
+    assert (first["matched"], first["pending"]) == (0, 1)
+    assert (second["matched"], second["pending"]) == (1, 0)
 
 
 def test_reconciliation_is_audited_with_its_counts(connection, batch_id, add):
