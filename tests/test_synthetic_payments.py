@@ -4,11 +4,11 @@ from datetime import date
 import pytest
 from pypdf import PdfReader
 
+from concilia_sql.models import Payment
 from concilia_sql.synthetic.deliveries import generate_deliveries
 from concilia_sql.synthetic.orders import generate_orders
 from concilia_sql.synthetic.payments import (
     ANOMALIES,
-    Payment,
     generate_payments,
     write_payments_pdf,
 )
