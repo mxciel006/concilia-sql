@@ -1,3 +1,4 @@
+import csv
 from datetime import date
 
 import pytest
@@ -5,6 +6,7 @@ import pytest
 from concilia_sql import storage
 from concilia_sql.db import connect, initialize
 from concilia_sql.models import Delivery, DeliveryItem, Order, OrderItem, Payment
+from concilia_sql.synthetic.deliveries import write_deliveries_xml
 
 DAY = date(2026, 1, 5)
 
@@ -64,3 +66,26 @@ def add(connection, batch_id):
         )
 
     return save
+
+
+@pytest.fixture
+def malicious_files(tmp_path):
+    """Valid files with texts that try to become tags or formulas."""
+    order = '"><img src=x onerror=alert(1)>'
+    customer = "<script>alert('x')</script>&amp;$rows"
+    sku = '=HYPERLINK("http://example.invalid";"clique")'
+    orders = tmp_path / "orders.csv"
+    with orders.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(
+            "order_number ordered_on customer_code customer_name sku quantity"
+            " unit_price".split()
+        )
+        writer.writerow([order, "2026-01-05", "CLI-1", customer, sku, 2, "10.00"])
+        writer.writerow(["+1+1", "2026-01-05", "CLI-2", "@SUM(A1)", "A", 1, "1.00"])
+    deliveries = tmp_path / "deliveries.xml"
+    items = (DeliveryItem("OTHER", 1),)
+    write_deliveries_xml(
+        [Delivery("-2+3", order, date(2026, 1, 6), items)], deliveries
+    )
+    return order, customer, (orders, deliveries)

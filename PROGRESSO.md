@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 21
+**Próxima sessão:** 22
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -24,5 +24,5 @@
 | 18 | Linha de comando | Concluída |
 | 19 | Relatórios em CSV e HTML | Concluída |
 | 20 | Painel com indicadores | Concluída |
-| 21 | Filtros e temas do painel | Próxima |
-| 22 | Documentação final | Pendente |
+| 21 | Filtros e temas do painel | Concluída |
+| 22 | Documentação final | Próxima |

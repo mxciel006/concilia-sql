@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel da conciliação</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body>
-<h1>Painel da conciliação</h1>
+<nav>
+<a href="{{ url_for('dashboard') }}">Indicadores</a>
+<a href="{{ url_for('exceptions') }}">Exceções</a>
+<button id="theme" type="button" hidden></button>
+</nav>
 {% block content %}{% endblock %}
 </body>
 </html>

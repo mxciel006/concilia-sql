@@ -1,6 +1,6 @@
 import csv
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 
 import pytest
@@ -9,10 +9,8 @@ from concilia_sql.cli import main
 from concilia_sql.export import COLUMNS, export_exceptions
 from concilia_sql.ingest import ingest_file
 from concilia_sql.labels import RULE_LABELS, describe
-from concilia_sql.models import Delivery, DeliveryItem
 from concilia_sql.reconcile import reconcile
 from concilia_sql.rules import RULE_CODES, Rules
-from concilia_sql.synthetic.deliveries import write_deliveries_xml
 
 NOW = datetime(2026, 1, 20, 12, 30, tzinfo=UTC)
 RULES = Rules(5, 3, dict.fromkeys(RULE_CODES, "high"), "0" * 64)
@@ -106,25 +104,11 @@ def test_empty_database_gives_empty_reports(export):
     assert Page(page).rows == [list(COLUMNS)]
 
 
-def test_malicious_text_is_neutralized(connection, batch_id, tmp_path, export):
-    order = '"><img src=x onerror=alert(1)>'
-    customer = "<script>alert('x')</script>&amp;$rows"
-    sku = '=HYPERLINK("http://example.invalid";"clique")'
-    orders = tmp_path / "orders.csv"
-    with orders.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(
-            "order_number ordered_on customer_code customer_name sku quantity"
-            " unit_price".split()
-        )
-        writer.writerow([order, "2026-01-05", "CLI-1", customer, sku, 2, "10.00"])
-        writer.writerow(["+1+1", "2026-01-05", "CLI-2", "@SUM(A1)", "A", 1, "1.00"])
-    deliveries = tmp_path / "deliveries.xml"
-    items = (DeliveryItem("OTHER", 1),)
-    write_deliveries_xml(
-        [Delivery("-2+3", order, date(2026, 1, 6), items)], deliveries
-    )
-    for path in (orders, deliveries):
+def test_malicious_text_is_neutralized(
+    connection, batch_id, malicious_files, export
+):
+    order, customer, paths = malicious_files
+    for path in paths:
         assert ingest_file(connection, path, batch_id).status == "accepted"
     reconcile(connection, RULES, batch_id)
 

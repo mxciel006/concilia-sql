@@ -21,7 +21,7 @@ from concilia_sql.labels import (
     format_percent,
     format_time,
 )
-from concilia_sql.reports import match_rate, open_exceptions
+from concilia_sql.reports import list_exceptions, match_rate
 
 COLUMNS = (
     "Gravidade",
@@ -47,8 +47,8 @@ def export_exceptions(
     connection: sqlite3.Connection, folder: Path, now: datetime
 ) -> list[Path]:
     """Write both reports, replacing older ones, and return their paths."""
-    exceptions = open_exceptions(connection)
-    rows = [_to_row(item) for item in exceptions]
+    exceptions = list_exceptions(connection)
+    rows = [to_row(item) for item in exceptions]
     severities = Counter(item["severity"] for item in exceptions)
     rates = match_rate(connection)
     page = _render_html(rows, severities, rates[-1] if rates else None, now)
@@ -60,7 +60,8 @@ def export_exceptions(
     return [csv_path, html_path]
 
 
-def _to_row(item: dict[str, Any]) -> tuple[str, ...]:
+def to_row(item: dict[str, Any]) -> tuple[str, ...]:
+    """The texts of one exception, in the order of COLUMNS."""
     return (
         SEVERITY_LABELS[item["severity"]],
         RULE_LABELS[item["rule_code"]],

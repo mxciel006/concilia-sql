@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+<h1>Painel da conciliação</h1>
 <p>Atualizado em {{ now | time }} (UTC).</p>
 {% if last %}
 <dl>
@@ -22,7 +23,7 @@
 <tbody>
 {% for row in ranking %}
 <tr>
-<td>{{ labels.RULE_LABELS[row.rule_code] }}</td>
+<td><a href="{{ url_for('exceptions', rule=row.rule_code) }}">{{ labels.RULE_LABELS[row.rule_code] }}</a></td>
 <td>{{ row.still_open }}</td>
 <td>{{ row.occurrences }}</td>
 <td><progress max="100" value="{{ row.cumulative_pct }}"></progress> {{ row.cumulative_pct | percent }}</td>
