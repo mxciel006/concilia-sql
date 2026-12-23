@@ -1,4 +1,4 @@
-"""Command line: generate fictional files, ingest a folder and reconcile."""
+"""Command line: generate fictional files, ingest, reconcile and report."""
 
 import argparse
 import os
@@ -6,10 +6,12 @@ import sqlite3
 import sys
 from collections.abc import Sequence
 from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 
 from concilia_sql.batch import BatchResult, run_batch
 from concilia_sql.db import connect, initialize
+from concilia_sql.export import export_exceptions
 from concilia_sql.parsers.fields import show
 from concilia_sql.rules import InvalidRulesError, load_rules
 from concilia_sql.synthetic.deliveries import generate_deliveries, write_deliveries_xml
@@ -18,6 +20,7 @@ from concilia_sql.synthetic.payments import generate_payments, write_payments_pd
 
 DEFAULT_DATABASE = "var/concilia.db"
 DEFAULT_RULES = "config/rules.toml"
+DEFAULT_REPORTS = "var/reports"
 DEMO_FOLDER = Path("var/demo")
 
 # Exit codes, so a script or a scheduler knows what happened.
@@ -35,8 +38,8 @@ FILE_STATUS = {
 }
 
 
-class InputFolderError(Exception):
-    """The input folder does not exist or has no files."""
+class MissingInputError(Exception):
+    """There is nothing to work with: no folder, no files or no database."""
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -50,7 +53,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return arguments.command(arguments)
     except InvalidRulesError as error:
         _print_error("regras inválidas", *error.problems)
-    except InputFolderError as error:
+    except MissingInputError as error:
         _print_error(str(error))
     except (sqlite3.Error, RuntimeError) as error:
         _print_error("falha no banco de dados", str(error))
@@ -90,7 +93,9 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="ARQUIVO",
         help="banco SQLite (padrão: %(default)s)",
     )
-    storage.add_argument(
+
+    rules = argparse.ArgumentParser(add_help=False)
+    rules.add_argument(
         "--rules",
         type=Path,
         default=os.environ.get("CONCILIA_RULES_PATH") or DEFAULT_RULES,
@@ -100,7 +105,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     demo = commands.add_parser(
         "demo",
-        parents=[synthetic, storage],
+        parents=[synthetic, storage, rules],
         help="gera arquivos fictícios, importa e concilia",
     )
     demo.set_defaults(command=_demo)
@@ -117,12 +122,26 @@ def _build_parser() -> argparse.ArgumentParser:
     generate.set_defaults(command=_generate)
 
     run = commands.add_parser(
-        "run", parents=[storage], help="importa os arquivos de uma pasta e concilia"
+        "run",
+        parents=[storage, rules],
+        help="importa os arquivos de uma pasta e concilia",
     )
     run.add_argument(
         "folder", type=Path, metavar="pasta", help="pasta com os arquivos de entrada"
     )
     run.set_defaults(command=_run)
+
+    report = commands.add_parser(
+        "report", parents=[storage], help="exporta as exceções em aberto"
+    )
+    report.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_REPORTS,
+        metavar="PASTA",
+        help="onde gravar exceptions.csv e exceptions.html (padrão: %(default)s)",
+    )
+    report.set_defaults(command=_report)
     return parser
 
 
@@ -146,6 +165,18 @@ def _run(arguments: argparse.Namespace) -> int:
     return _process(_list_files(arguments.folder), arguments.db, arguments.rules)
 
 
+def _report(arguments: argparse.Namespace) -> int:
+    # Connecting to a missing file would create an empty database.
+    if not arguments.db.is_file():
+        raise MissingInputError(f"banco não encontrado: {arguments.db}")
+    with closing(connect(arguments.db)) as connection:
+        initialize(connection)
+        paths = export_exceptions(connection, arguments.output, datetime.now(UTC))
+    for path in paths:
+        print(f"Relatório gravado em {path}")
+    return SUCCESS
+
+
 def _write_files(folder: Path, order_count: int, seed: int) -> list[Path]:
     orders = generate_orders(order_count, seed)
     deliveries, _ = generate_deliveries(orders, seed)
@@ -165,14 +196,14 @@ def _write_files(folder: Path, order_count: int, seed: int) -> list[Path]:
 def _list_files(folder: Path) -> list[Path]:
     """Files directly in the folder, except hidden ones, in a stable order."""
     if not folder.is_dir():
-        raise InputFolderError(f"pasta não encontrada: {folder}")
+        raise MissingInputError(f"pasta não encontrada: {folder}")
     paths = sorted(
         path
         for path in folder.iterdir()
         if path.is_file() and not path.name.startswith(".")
     )
     if not paths:
-        raise InputFolderError(f"nenhum arquivo na pasta: {folder}")
+        raise MissingInputError(f"nenhum arquivo na pasta: {folder}")
     return paths
 
 

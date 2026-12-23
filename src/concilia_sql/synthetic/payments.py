@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fpdf import FPDF
 
+from concilia_sql.labels import format_brl
 from concilia_sql.models import Order, Payment
 
 ANOMALIES = ("missing_payment", "wrong_amount", "duplicate_payment")
@@ -85,15 +86,10 @@ def write_payments_pdf(payments: Iterable[Payment], path: Path) -> None:
         _write_line(pdf, f"Código: {payment.receipt_code}")
         _write_line(pdf, f"Pedido: {payment.order_number}")
         _write_line(pdf, f"Data: {payment.paid_on:%d/%m/%Y}")
-        _write_line(pdf, f"Valor: {_format_brl(payment.amount_cents)}")
+        _write_line(pdf, f"Valor: {format_brl(payment.amount_cents)}")
         _write_line(pdf, "Documento fictício, sem valor fiscal.")
     pdf.output(str(path))
 
 
 def _write_line(pdf: FPDF, text: str) -> None:
     pdf.cell(h=9, text=text, new_x="LMARGIN", new_y="NEXT")
-
-
-def _format_brl(cents: int) -> str:
-    reais = f"{cents // 100:,}".replace(",", ".")
-    return f"R$ {reais},{cents % 100:02d}"

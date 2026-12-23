@@ -23,7 +23,7 @@ concilia-sql = "concilia_sql.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-concilia_sql = ["sql/*.sql", "sql/reports/*.sql"]
+concilia_sql = ["sql/*.sql", "sql/reports/*.sql", "static/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
