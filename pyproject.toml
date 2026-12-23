@@ -20,7 +20,7 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-concilia_sql = ["sql/*.sql"]
+concilia_sql = ["sql/*.sql", "sql/reports/*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
