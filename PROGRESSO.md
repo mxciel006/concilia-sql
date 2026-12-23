@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 15
+**Próxima sessão:** 16
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -18,8 +18,8 @@
 | 12 | Ingestão atômica e idempotente | Concluída |
 | 13 | Regras configuráveis | Concluída |
 | 14 | Motor de conciliação em SQL | Concluída |
-| 15 | Ciclo de vida das exceções | Próxima |
-| 16 | Detecção de pagamento repetido | Pendente |
+| 15 | Ciclo de vida das exceções | Concluída |
+| 16 | Detecção de pagamento repetido | Próxima |
 | 17 | Consultas analíticas | Pendente |
 | 18 | Linha de comando | Pendente |
 | 19 | Relatórios em CSV e HTML | Pendente |
