@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 10
+**Próxima sessão:** 11
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -13,8 +13,8 @@
 | 7 | Gerador de comprovantes em PDF | Concluída |
 | 8 | Leitura e validação de CSV | Concluída |
 | 9 | Leitura segura de XML | Concluída |
-| 10 | Leitura de PDF | Próxima |
-| 11 | Bloqueio de arquivo repetido por SHA-256 | Pendente |
+| 10 | Leitura de PDF | Concluída |
+| 11 | Bloqueio de arquivo repetido por SHA-256 | Próxima |
 | 12 | Ingestão atômica e idempotente | Pendente |
 | 13 | Regras configuráveis | Pendente |
 | 14 | Motor de conciliação em SQL | Pendente |

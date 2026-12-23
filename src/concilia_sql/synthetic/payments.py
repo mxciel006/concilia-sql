@@ -2,13 +2,12 @@
 
 import random
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from fpdf import FPDF
 
-from concilia_sql.models import Order
+from concilia_sql.models import Order, Payment
 
 ANOMALIES = ("missing_payment", "wrong_amount", "duplicate_payment")
 
@@ -18,14 +17,6 @@ INSTALLMENT_CHANCE = 0.25
 
 # A fixed date: the current time would change the file on every run.
 PDF_CREATED_AT = datetime(2026, 1, 5, tzinfo=UTC)
-
-
-@dataclass(frozen=True)
-class Payment:
-    receipt_code: str
-    order_number: str
-    paid_on: date
-    amount_cents: int
 
 
 def generate_payments(

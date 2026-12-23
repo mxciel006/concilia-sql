@@ -32,3 +32,11 @@ class Delivery:
     order_number: str
     delivered_on: date
     items: tuple[DeliveryItem, ...]
+
+
+@dataclass(frozen=True)
+class Payment:
+    receipt_code: str
+    order_number: str
+    paid_on: date
+    amount_cents: int
