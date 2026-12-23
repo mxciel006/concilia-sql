@@ -15,10 +15,10 @@ problems, and a small web panel shows them.
 ```mermaid
 flowchart LR
   A[CSV, XML e PDF] --> B[Validar em Python]
-  B -->|com erro| C[Recusar o arquivo e explicar]
   B -->|correto| D[(SQLite)]
   D --> E[Conciliar em SQL]
   E --> F[Painel, CSV e HTML]
+  B -->|com erro| C[Recusar o arquivo e explicar]
 ```
 
 Cada pedido termina como **conciliado**, **divergente** ou **pendente**, e cada
