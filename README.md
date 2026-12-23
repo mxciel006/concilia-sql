@@ -2,39 +2,71 @@
 
 [![tests](https://github.com/mxciel006/concilia-sql/actions/workflows/tests.yml/badge.svg)](https://github.com/mxciel006/concilia-sql/actions/workflows/tests.yml)
 
-Motor de conciliação que cruza **pedidos (CSV)**, **entregas (XML)** e
-**pagamentos (PDF)** em um banco SQL e aponta o que não fecha.
-
-> **Em desenvolvimento.** O andamento está em [PROGRESSO.md](PROGRESSO.md).
-
-**English:** a SQL-first engine that will reconcile orders, deliveries and
-payments and report every mismatch. Work in progress.
-
-## O problema
-
-Pedido, entrega e pagamento costumam vir de fontes diferentes. Conferir tudo à
-mão é lento e deixa passar item não entregue, valor divergente e pagamento
+Cruza **pedidos (CSV)**, **entregas (XML)** e **pagamentos (PDF)** em um banco
+SQL e aponta o que não fecha: item não entregue, valor divergente, pagamento
 repetido.
 
-## O que o projeto vai fazer
+**English:** a SQL-first engine that reconciles orders, deliveries and payments
+and reports every mismatch. Python validates the files, SQLite finds the
+problems, and a small web panel shows them.
 
-- Validar cada arquivo e recusar os quebrados com um erro claro
-- Ignorar arquivo repetido, comparando o hash SHA-256
-- Impedir registro duplicado com chaves `UNIQUE` no banco
-- Conciliar em SQL, com CTEs e window functions
-- Ler as regras de um arquivo TOML, sem mudar o código
-- Registrar cada etapa em uma trilha de auditoria
-- Mostrar as exceções em um painel e em relatórios
+## Como funciona
 
-## Stack
+```mermaid
+flowchart LR
+  A[CSV, XML e PDF] --> B[Validar em Python]
+  B -->|com erro| C[Recusar o arquivo e explicar]
+  B -->|correto| D[(SQLite)]
+  D --> E[Conciliar em SQL]
+  E --> F[Painel, CSV e HTML]
+```
 
-Python 3.11+, SQLite, SQL puro parametrizado, Flask e pytest.
+Cada pedido termina como **conciliado**, **divergente** ou **pendente**, e cada
+problema vira uma exceção:
 
-## Como rodar
+| Problema | Quando aparece |
+|---|---|
+| Sem entrega | O pedido não tem nenhuma entrega |
+| Sem pagamento | O pedido tem valor e nenhum pagamento |
+| Quantidade divergente | Um item chegou a mais, a menos ou sem ter sido pedido |
+| Valor divergente | O total pago difere do pedido acima da tolerância |
+| Possível pagamento repetido | Mesmo pedido e mesmo valor, em poucos dias, e o pedido foi pago a mais ou não existe |
+| Entrega sem pedido | A entrega cita um pedido que não existe |
+| Pagamento sem pedido | O pagamento cita um pedido que não existe |
+
+A tolerância, o prazo e a gravidade ficam em [rules.toml](config/rules.toml).
+Quando o problema deixa de existir, a exceção é resolvida na execução seguinte e
+continua no histórico.
+
+## O que vale a pena ver no código
+
+- **SQL:** a [conciliação](src/concilia_sql/sql/reconcile.sql) usa CTEs, e a
+  [busca de pagamento repetido](src/concilia_sql/sql/duplicate_payments.sql) usa
+  window functions.
+- **Banco:** o [schema](src/concilia_sql/sql/schema.sql) tem chaves estrangeiras,
+  índices parciais e uma auditoria que não aceita alteração nem exclusão.
+- **Repetição sem efeito:** o mesmo arquivo, mesmo com outro nome, é reconhecido
+  pelo SHA-256 e ignorado.
+- **Tudo ou nada:** cada arquivo é gravado em uma
+  [transação](src/concilia_sql/ingest.py). Se algo falha, nenhum registro dele
+  é salvo.
+- **Entrada não confiável:** o XML não pode declarar entidades, o CSV exportado
+  não executa fórmulas e o painel mostra código malicioso como texto.
+- **Testes:** rodam em Linux e Windows a cada mudança.
+
+O motivo de cada escolha está em [Decisões técnicas](docs/decisions.md), e o
+efeito do índice principal, em
+[Como o banco executa a conciliação](docs/plano-de-execucao.md).
+
+**Stack:** Python 3.11+, SQLite, Flask e pytest.
+
+## Como instalar
 
 No Windows (PowerShell):
 
 ```powershell
+git clone https://github.com/mxciel006/concilia-sql.git
+cd concilia-sql
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 .venv\Scripts\python -m pytest
@@ -43,6 +75,8 @@ python -m venv .venv
 No Linux ou macOS:
 
 ```bash
+git clone https://github.com/mxciel006/concilia-sql.git
+cd concilia-sql
 python3 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
 .venv/bin/python -m pytest
@@ -50,15 +84,15 @@ python3 -m venv .venv
 
 ## Como usar
 
-Coloque os arquivos em uma pasta e rode:
+Coloque os arquivos em uma pasta e rode, dentro da pasta do projeto:
 
 ```powershell
 .venv\Scripts\concilia-sql run PASTA
+.venv\Scripts\concilia-sql web
 ```
 
 No Linux ou macOS, use `.venv/bin/concilia-sql`. O banco fica em
-`var/concilia.db`. Repetir o comando não duplica nada: os arquivos
-já importados são ignorados.
+`var/concilia.db`.
 
 | Comando | O que faz |
 |---|---|
@@ -98,6 +132,14 @@ Pedido: PED-1
 Data: 03/02/2026
 Valor: R$ 39,80
 ```
+
+## Limites
+
+- Só lê arquivos nos três formatos acima. PDF digitalizado como imagem não é
+  aceito.
+- O painel é só para consulta e só abre no próprio computador.
+- Um pedido já gravado não pode ser corrigido por um novo arquivo.
+- Cada execução confere todos os pedidos do banco.
 
 ## Dados
 
