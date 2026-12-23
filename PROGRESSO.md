@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 14
+**Próxima sessão:** 15
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -17,8 +17,8 @@
 | 11 | Bloqueio de arquivo repetido por SHA-256 | Concluída |
 | 12 | Ingestão atômica e idempotente | Concluída |
 | 13 | Regras configuráveis | Concluída |
-| 14 | Motor de conciliação em SQL | Próxima |
-| 15 | Ciclo de vida das exceções | Pendente |
+| 14 | Motor de conciliação em SQL | Concluída |
+| 15 | Ciclo de vida das exceções | Próxima |
 | 16 | Detecção de pagamento repetido | Pendente |
 | 17 | Consultas analíticas | Pendente |
 | 18 | Linha de comando | Pendente |
