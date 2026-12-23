@@ -9,16 +9,6 @@ from concilia_sql.parsers import InvalidFileError
 
 
 @pytest.fixture
-def batch_id(connection):
-    cursor = connection.execute(
-        "INSERT INTO batches (started_at, rules_sha256, status)"
-        " VALUES ('2026-01-05T00:00:00+00:00', ?, 'running')",
-        ("0" * 64,),
-    )
-    return cursor.lastrowid
-
-
-@pytest.fixture
 def incoming(tmp_path):
     def create(name, content=b"fictitious content"):
         path = tmp_path / name

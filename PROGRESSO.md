@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 12
+**Próxima sessão:** 13
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -15,8 +15,8 @@
 | 9 | Leitura segura de XML | Concluída |
 | 10 | Leitura de PDF | Concluída |
 | 11 | Bloqueio de arquivo repetido por SHA-256 | Concluída |
-| 12 | Ingestão atômica e idempotente | Próxima |
-| 13 | Regras configuráveis | Pendente |
+| 12 | Ingestão atômica e idempotente | Concluída |
+| 13 | Regras configuráveis | Próxima |
 | 14 | Motor de conciliação em SQL | Pendente |
 | 15 | Ciclo de vida das exceções | Pendente |
 | 16 | Detecção de pagamento repetido | Pendente |
