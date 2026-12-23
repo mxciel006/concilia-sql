@@ -65,6 +65,7 @@ já importados são ignorados.
 | `demo` | Gera arquivos fictícios, importa e concilia |
 | `generate PASTA` | Só gera os arquivos fictícios |
 | `run PASTA` | Importa os arquivos de uma pasta e concilia |
+| `report` | Exporta as exceções em aberto para CSV e HTML, em `var/reports` |
 
 Os números dos pedidos se repetem entre sementes. Para testar outra, use também
 outro banco: `demo --seed 8 --db var/outro.db`.

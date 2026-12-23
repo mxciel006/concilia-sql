@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 19
+**Próxima sessão:** 20
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -22,7 +22,7 @@
 | 16 | Detecção de pagamento repetido | Concluída |
 | 17 | Consultas analíticas | Concluída |
 | 18 | Linha de comando | Concluída |
-| 19 | Relatórios em CSV e HTML | Próxima |
-| 20 | Painel com indicadores | Pendente |
+| 19 | Relatórios em CSV e HTML | Concluída |
+| 20 | Painel com indicadores | Próxima |
 | 21 | Filtros e temas do painel | Pendente |
 | 22 | Documentação final | Pendente |

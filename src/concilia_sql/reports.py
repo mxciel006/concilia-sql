@@ -6,6 +6,11 @@ from importlib.resources import files
 from typing import Any
 
 
+def open_exceptions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Everything that still needs attention, the most severe first."""
+    return _run(connection, "open_exceptions")
+
+
 def exception_ranking(connection: sqlite3.Connection) -> list[dict[str, Any]]:
     """Rules ordered by number of problems, with the cumulative percentage."""
     return _run(connection, "exception_ranking")
