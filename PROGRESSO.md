@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 22
+As 22 sessões planejadas foram concluídas.
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -25,6 +25,6 @@
 | 19 | Relatórios em CSV e HTML | Concluída |
 | 20 | Painel com indicadores | Concluída |
 | 21 | Filtros e temas do painel | Concluída |
-| 22 | Documentação final | Próxima |
+| 22 | Documentação final | Concluída |
 
 O gerador das Sessões 5 a 7 e o comando `demo` foram retirados depois da Sessão 21.
