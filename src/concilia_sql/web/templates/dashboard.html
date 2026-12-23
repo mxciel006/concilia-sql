@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<p>Atualizado em {{ now | time }} (UTC).</p>
+{% if last %}
+<dl>
+{% if rate %}
+<div><dt>Taxa de conciliação</dt><dd>{{ rate.matched_pct | percent }}</dd></div>
+{% endif %}
+<div><dt>Conciliados</dt><dd>{{ last.matched }}</dd></div>
+<div><dt>Divergentes</dt><dd>{{ last.divergent }}</dd></div>
+<div><dt>Pendentes</dt><dd>{{ last.pending }}</dd></div>
+<div><dt>Exceções em aberto</dt><dd>{{ ranking | sum(attribute="still_open") }}</dd></div>
+</dl>
+{% else %}
+<p>Nenhum lote concluído ainda.</p>
+{% endif %}
+
+<h2>Problemas mais frequentes</h2>
+<div class="table">
+<table>
+<thead><tr><th>Problema</th><th>Em aberto</th><th>Total</th><th>Percentual acumulado</th></tr></thead>
+<tbody>
+{% for row in ranking %}
+<tr>
+<td>{{ labels.RULE_LABELS[row.rule_code] }}</td>
+<td>{{ row.still_open }}</td>
+<td>{{ row.occurrences }}</td>
+<td><progress max="100" value="{{ row.cumulative_pct }}"></progress> {{ row.cumulative_pct | percent }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4">Nenhum problema encontrado.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<h2>Tempo das exceções em aberto</h2>
+<div class="table">
+<table>
+<thead><tr><th>Dias em aberto</th><th>Exceções</th><th>Média de dias</th></tr></thead>
+<tbody>
+{% for row in ages %}
+<tr>
+<td>{{ labels.AGE_LABELS[row.days_open] }}</td>
+<td>{{ row.exceptions }}</td>
+<td>{{ row.average_days | string | replace(".", ",") }}</td>
+</tr>
+{% else %}
+<tr><td colspan="3">Nenhuma exceção em aberto.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<h2>Últimos lotes</h2>
+<div class="table">
+<table>
+<thead><tr><th>Lote</th><th>Início (UTC)</th><th>Situação</th><th>Pedidos</th><th>Conciliados</th><th>Divergentes</th><th>Pendentes</th></tr></thead>
+<tbody>
+{% for row in batches %}
+<tr>
+<td>{{ row.batch_id }}</td>
+<td>{{ row.started_at | time }}</td>
+<td>{{ labels.BATCH_LABELS[row.status] }}</td>
+<td>{{ row.orders }}</td>
+<td>{{ row.matched }}</td>
+<td>{{ row.divergent }}</td>
+<td>{{ row.pending }}</td>
+</tr>
+{% else %}
+<tr><td colspan="7">Nenhum lote ainda.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

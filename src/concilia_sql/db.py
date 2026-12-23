@@ -9,14 +9,18 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 
 
-def connect(database: str | Path) -> sqlite3.Connection:
+def connect(database: str | Path, *, read_only: bool = False) -> sqlite3.Connection:
     """Open a connection with foreign keys enforced.
 
     SQLite leaves foreign keys off by default, so every connection must come
     from this function. Transactions are explicit: use transaction() to group
     writes that must succeed or fail together.
+
+    A read-only connection refuses writes and never creates a missing file.
     """
-    connection = sqlite3.connect(database, isolation_level=None)
+    if read_only:
+        database = f"{Path(database).resolve().as_uri()}?mode=ro"
+    connection = sqlite3.connect(database, isolation_level=None, uri=read_only)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     return connection

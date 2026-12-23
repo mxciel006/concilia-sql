@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "mxciel006" }]
-dependencies = ["defusedxml>=0.7", "fpdf2>=2.8", "pypdf>=5"]
+dependencies = ["defusedxml>=0.7", "flask>=3.1", "fpdf2>=2.8", "pypdf>=5"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -23,7 +23,12 @@ concilia-sql = "concilia_sql.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-concilia_sql = ["sql/*.sql", "sql/reports/*.sql", "static/*.css"]
+concilia_sql = [
+  "sql/*.sql",
+  "sql/reports/*.sql",
+  "static/*.css",
+  "web/templates/*.html",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
