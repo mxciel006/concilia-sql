@@ -1,0 +1,18 @@
+# Regras da conciliação. Mude os valores aqui, sem mexer no código.
+
+[matching]
+# Diferença aceita, em centavos, entre o total do pedido e o total pago.
+amount_tolerance_cents = 5
+# Dois pagamentos do mesmo pedido e valor, com até este número de dias entre
+# eles, são apontados como possível duplicidade.
+duplicate_window_days = 3
+
+# Gravidade de cada problema: "low" (baixa), "medium" (média) ou "high" (alta).
+[severity]
+missing_delivery = "medium"
+missing_payment = "medium"
+quantity_mismatch = "medium"
+amount_mismatch = "high"
+delivery_without_order = "high"
+payment_without_order = "high"
+duplicate_payment = "high"
