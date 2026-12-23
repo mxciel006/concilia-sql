@@ -48,6 +48,30 @@ python3 -m venv .venv
 .venv/bin/python -m pytest
 ```
 
+## Como usar
+
+Este comando gera arquivos fictícios, importa os três e concilia:
+
+```powershell
+.venv\Scripts\concilia-sql demo
+```
+
+No Linux ou macOS, use `.venv/bin/concilia-sql`. Os arquivos ficam em `var/demo`
+e o banco em `var/concilia.db`. Repetir o comando não duplica nada: os arquivos
+já importados são ignorados.
+
+| Comando | O que faz |
+|---|---|
+| `demo` | Gera arquivos fictícios, importa e concilia |
+| `generate PASTA` | Só gera os arquivos fictícios |
+| `run PASTA` | Importa os arquivos de uma pasta e concilia |
+
+Os números dos pedidos se repetem entre sementes. Para testar outra, use também
+outro banco: `demo --seed 8 --db var/outro.db`.
+
+O código de saída é 0 quando tudo foi processado, 1 quando algum arquivo foi
+recusado e 2 quando o comando não pôde terminar.
+
 ## Dados
 
 Todos os dados são fictícios e gerados por código. O repositório não contém

@@ -1,6 +1,6 @@
 # Progresso
 
-**Próxima sessão:** 18
+**Próxima sessão:** 19
 
 | Sessão | Entrega | Situação |
 |---|---|---|
@@ -21,8 +21,8 @@
 | 15 | Ciclo de vida das exceções | Concluída |
 | 16 | Detecção de pagamento repetido | Concluída |
 | 17 | Consultas analíticas | Concluída |
-| 18 | Linha de comando | Próxima |
-| 19 | Relatórios em CSV e HTML | Pendente |
+| 18 | Linha de comando | Concluída |
+| 19 | Relatórios em CSV e HTML | Próxima |
 | 20 | Painel com indicadores | Pendente |
 | 21 | Filtros e temas do painel | Pendente |
 | 22 | Documentação final | Pendente |
